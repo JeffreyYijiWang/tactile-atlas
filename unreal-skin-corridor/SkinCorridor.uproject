@@ -1,0 +1,8 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.8",
+  "Category": "Art",
+  "Description": "GelSight wrinkle corridor: shader and geometric flake comparison",
+  "Modules": [{"Name":"SkinCorridor","Type":"Runtime","LoadingPhase":"Default"}],
+  "Plugins": [{"Name":"ProceduralMeshComponent","Enabled":true},{"Name":"PythonScriptPlugin","Enabled":true,"TargetAllowList":["Editor"]}]
+}
