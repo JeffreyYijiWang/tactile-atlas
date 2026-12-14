@@ -1,32 +1,72 @@
 # Tactile Atlas
 
-**Turn a series of small impressions into a landscape you can walk across.** A GelSight Mini photographs the deformation of a lit, flexible gel. Tactile Atlas records each impression in a grid, finds candidate wrinkles, estimates where neighboring captures meet and builds a textured 3D surface for Three.js.
+**Walking across the back of my hand**
 
-A hand is usually the tool we use to explore a surface. Here it becomes the surface. A crease that fits beneath one fingertip becomes a path the viewer can follow. The project keeps the original images, estimated geometry and registration evidence separate so the viewer can trace that path back to its source.
+Jeffrey Wang · [Download the illustrated PDF](docs/Tactile-Atlas.pdf) · [Try the demo](#try-the-pipeline-without-a-sensor) · [Windows guide](docs/window-guide.md)
 
-[![GelSight contact, directional response, wrinkle traces, panorama detail, textured mesh and ground-level view](docs/figures/pipeline.png)](docs/figures/pipeline.png)
+*Would I recognize the back of my hand from inside a crease?*
 
-[Technical guide and state diagram](docs/technical-guide.md) · [Capture reference](docs/windows-reference.md) · [Stitching and outputs](docs/collection-reconstruction.md) · [Overlap inspector](docs/wrinkle-overlap.md)
+I built Tactile Atlas to turn small impressions of skin into a landscape you can walk through. A camera inside a GelSight Mini records how a small patch of my hand deforms a soft gel. I join those impressions into a 3D surface, then lower the viewer to the height of a wrinkle.
 
-[**Windows guide with 28 screenshots**](docs/window-guide.md) · [Force workstation](docs/window-guide.md#workstation) · [Grid controls](docs/window-guide.md#grid) · [Mesh export](docs/window-guide.md#mesh-export)
+[![Overhead GelSight mesh and warm walking view of the same surface](docs/figures/mesh-views.png)](docs/figures/mesh-views.png)
+
+*The same 792,000 triangles viewed from above and from inside the landscape. Both views amplify height 16×.*
+
+I make things with my hands. Here, my hand makes the mark and supplies the material. When I lift the sensor away, the skin springs back. The landscape holds on to that moment of contact.
+
+## Recording a touch
+
+I built a Windows application in Python and Qt around Golan Levin’s p5.js GelSight viewer. Inside the GelSight Mini, colored lights illuminate a soft gel. When skin presses into the gel, the changing colors reveal which way the surface tilts. A neural network estimates those slopes, and the software combines them into a relative height map.
+
+For skin, I hold the sensor by hand. I record the untouched gel, choose a grid cell, make contact and press Enter. I wait for the save, lift clear and move to the next patch. If I press harder or tilt my wrist, different lines appear. Each pause gives me a choice about which impression to keep.
+
+[![RGB gallery showing the occupied grid cells and the selected contact](docs/windows/rgb.png)](docs/windows/rgb.png)
+
+*The gallery contains 96 occupied cells. Selecting a tile brings up its saved impression on the right.*
+
+I also built a mode for the Bantam Tools ArtFrame to revisit positions on fixed test objects. An optional Sensel Morph measures changes in load beneath the object. Returning to the same position and repeating the same pressure are two different problems.
+
+## Finding one crease
+
+A single groove can produce two strong edges. I look between them for a low point where the slope changes direction. In the second row below, the broad red patch in the depth view breaks into several crossing lines in the final column.
+
+[![Four contacts compared across color, normals, depth, directional response and valley traces](docs/figures/wrinkle-grid.png)](docs/figures/wrinkle-grid.png)
+
+*Read each row from left to right. The orange traces mark possible wrinkles. Depth colors are relative.*
+
+[Compare the edge detectors](docs/technical-guide.md#4-find-wrinkle-candidates)
+
+## Where two impressions meet
+
+I compare each patch with up to eight neighbors. The software looks for distinctive bends and crossings in the color image, surface directions and relative depth. A promising match should carry several details across the same seam.
+
+[![A proposed alignment of two captures with a highlighted intersection](docs/figures/candidate-pair.png)](docs/figures/candidate-pair.png)
+
+*The colored lines connect similar features. The yellow region shows a proposed 48.8% overlap for this pair.*
+
+Only the surface directions supported this match. Across 166 neighbor comparisons, the software found too little evidence to shift any tiles. It kept the recorded grid positions. Some ridges in the terrain mark the boundary between two presses.
+
+[![A three by three neighborhood, an assembled panorama and the surface mesh](docs/figures/stitch-detail.png)](docs/figures/stitch-detail.png)
+
+*Nine individual contacts, their placement in the panorama and the resulting surface.*
+
+[Inspect the match](docs/technical-guide.md#5-match-neighbors-and-inspect-the-seams) · [Compare the panoramas](docs/collection-reconstruction.md#registration-and-reconstruction)
+
+## Walking on the scan
+
+I blend the edges of neighboring patches and let unmeasured areas taper toward a plane. I export the surface as a GLB file and open it in Three.js. Double-click a ridge to land, drag to look around, use WASD to walk and press Esc to pull back. Try following a crease until it meets the edge of a capture.
+
+From above, I can see the grid of individual touches. From the ground, I have to decide whether the ridge in front of me belongs to my skin or to the way I touched it.
+
+[![Six stages from touch to terrain](docs/figures/pipeline.png)](docs/figures/pipeline.png)
+
+*One impression, directional texture, traced creases, a depth mosaic and two views of the surface.*
+
+## Inside the application
+
+[**Windows guide with 28 screenshots**](docs/window-guide.md) · [Technical guide and state diagram](docs/technical-guide.md) · [Capture reference](docs/windows-reference.md) · [Stitching and outputs](docs/collection-reconstruction.md) · [Overlap inspector](docs/wrinkle-overlap.md)
 
 [![ArtFrame capture, wrinkle alignment and Touch Library workflows](docs/windows/workflows.png)](docs/window-guide.md)
-
-## Wrinkle detection
-
-[![Four GelSight contacts compared across RGB, surface normals, relative depth, directional filters and candidate wrinkle traces](docs/figures/wrinkle-grid.png)](docs/figures/wrinkle-grid.png)
-
-Each row follows one contact. Compare the diagonal creases in cell (6, 11) with the crossing lines in (5, 10). Orange marks show candidate valleys. [Compare the individual edge detectors](docs/technical-guide.md#4-find-wrinkle-candidates).
-
-## Panoramic stitching
-
-[![Nine adjacent cells, the corresponding assembled RGB region and a view of the stitched surface](docs/figures/stitch-detail.png)](docs/figures/stitch-detail.png)
-
-This scan combines **96 occupied cells**. The automatic matcher retained the recorded grid locations for all 166 neighbor comparisons. [Inspect a proposed overlap](docs/technical-guide.md#5-match-neighbors-and-inspect-the-seams) or [compare the four panoramas](docs/collection-reconstruction.md#registration-and-reconstruction).
-
-[![Oblique and ground-level views of the reconstructed GelSight mesh](docs/figures/mesh-views.png)](docs/figures/mesh-views.png)
-
-Both views use the same stitched mesh with **16× vertical exaggeration**. The ground-level view adds warm lighting. The visible peaks include contact and tile-boundary effects.
 
 ## Try the pipeline without a sensor
 
