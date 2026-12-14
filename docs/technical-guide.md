@@ -1,10 +1,10 @@
 # From a contact patch to a walkable mesh
 
-[Overview](../README.md) · [Open the flowchart at full size](pipeline.svg) · [Output catalogue](collection-reconstruction.md)
+[Overview](../README.md) · [Open the image sequence at full size](figures/pipeline.png) · [Output catalogue](collection-reconstruction.md)
 
 The performance starts before the shutter. A hand meets the gel, pressure builds, the operator decides when to record, and the sensor lifts away. The pauses and changes of pressure influence which lines appear in each impression. The software preserves a series of individual contacts so a continuous-looking landscape can be checked against those separate moments.
 
-![Contact, capture, analysis, registration, reconstruction and walking](pipeline.svg)
+[![Contact, Gabor response, candidate traces, relative-depth mosaic, oblique mesh and walking perspective](figures/pipeline.png)](figures/pipeline.png)
 
 ## Capture and reconstruction states
 
@@ -78,6 +78,14 @@ The native Mini model evaluates contact and blank separately. Subtracting the pr
 
 ## 4. Find wrinkle candidates
 
+[![Four contacts from the same scan, each shown as RGB, surface normals, relative depth, Gabor response and a valley overlay](figures/wrinkle-grid.png)](figures/wrinkle-grid.png)
+
+Read across a row to follow the same contact. The grayscale Gabor response emphasizes oriented texture. The orange overlay comes from the separate saved-depth valley detector. In cell (5, 10), the broad red area in the depth view contains several smaller creases. The color scale is relative to each tile. The archive used for these illustrations has 320 × 240 working images and no matched blank, so fixed gel marks can remain.
+
+[![Three rows of adaptive Canny edge masks from color, relative depth and normals alongside the retained valley centerlines](figures/edge-comparison.png)](figures/edge-comparison.png)
+
+The second grid runs the current [multichannel detector](../tactile_atlas/wrinkle_edges.py) on three of those archived cells. The first three columns show the raw edge evidence. The last shows the centerlines retained at 65% edge threshold, 60% prominence and 0.15 mm nominal minimum extent. The broad noisy field in the lower-left panel illustrates why the detector checks both flanks before retaining a line.
+
 1. **Remove broad variations.** [The edge detector](../tactile_atlas/wrinkle_edges.py) subtracts a paired blank where available and compares fine and broad smoothing scales. A wide illumination gradient should contribute less than a narrow crease.
 2. **Find boundaries.** Adaptive Canny thresholds operate on color changes, relative height and signed slopes recovered from the normals. Strong boundaries seed weaker connected edges. One groove may produce two edges.
 3. **Find the center.** Local curvature estimates the direction across the groove. The center should sit below both flanks, with slopes turning across it. Nearby normal and depth evidence support the candidate. Strong prominence can compensate for weak RGB contrast.
@@ -86,6 +94,10 @@ The native Mini model evaluates contact and blank separately. Subtracting the pr
 The optional [GS Mini TouchNet path](../tactile_atlas/touchnet.py) uses the contact-minus-blank RGB channels and two image coordinates to predict two slopes. Integration and downstream analysis produce height and candidate traces. The CNN itself does not label a pixel as a wrinkle. The [experimental edge-input route](../tactile_atlas/edge_touchnet.py) substitutes three edge channels. Compare it separately because its input differs from training. The archive includes the Mini geometry weights. Obtain the optional TouchNet checkpoint separately using the [conversion instructions](collection-reconstruction.md).
 
 ## 5. Match neighbors and inspect the seams
+
+[![Correspondence lines on normal residuals for cells (5, 10) and (6, 10), with the proposed common area highlighted in yellow](figures/candidate-pair.png)](figures/candidate-pair.png)
+
+The [overlap study](../tactile_atlas/overlap_study.py) proposed a **48.8% shared area** for this pair. Each colored line connects corresponding locations in the two normal maps after subtraction of the collection background. The right panel projects one tile onto the other and marks the proposed intersection in yellow. Only the residual normal channel supported this fit. It remained a candidate and did not change the exported mesh.
 
 [Registration](../tactile_atlas/reconstruct.py) checks up to eight neighbors in a 3 × 3 window, including diagonals. It enhances local contrast, computes SIFT descriptors on RGB luminance, directional normal shading and numeric depth, then compares each channel separately. A reciprocal nearest-neighbor ratio below 0.75 rejects ambiguous descriptors. Tentative displacements must agree with the expected grid pitch within 22% per axis.
 
@@ -106,6 +118,14 @@ Run this against a completed **full reconstruction** in a new output folder. The
 Open `outputs/overlap-01/index.html` and inspect a pair. Look for points on the same bend or fork in each image. Compare the nominal grid with the proposed assembly. A mark that stays at exactly the same camera pixel across contacts may belong to the sensor. Separate provisional links from supported links in `report.json`. To try other thresholds, open **RGB Feature Lab** and choose that overlap folder. The [method notes](overlap-research.html) describe how this exploratory study differs from the main mesh registration.
 
 ## 6. Build the surface and make it walkable
+
+[![A three by three selection of RGB tiles, the same region in the panorama and the larger reconstructed mesh](figures/stitch-detail.png)](figures/stitch-detail.png)
+
+The left grid spans X indices 6 to 4 from top to bottom and Y indices 11 to 9 from left to right. The center shows their actual placement in the RGB panorama. The right panel pulls back to the larger surface. [Compare all 96 cells across four modalities](collection-reconstruction.md#registration-and-reconstruction).
+
+[![Two projections of the same GLB, first looking across the grid and then from near its surface](figures/mesh-views.png)](figures/mesh-views.png)
+
+These offline renders use the 792,000 triangles of the saved `stitched-tactile.glb`. Both exaggerate vertical relief 16× for visibility. The left uses the embedded sensor texture. The right uses a warm material and a low camera. A tile seam or broad contact deformation can become a ridge at this scale.
 
 | Path | Placement and geometry | File to open |
 | --- | --- | --- |

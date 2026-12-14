@@ -4,9 +4,25 @@
 
 A hand is usually the tool we use to explore a surface. Here it becomes the surface. A crease that fits beneath one fingertip becomes a path the viewer can follow. The project keeps the original images, estimated geometry and registration evidence separate so the viewer can trace that path back to its source.
 
-[![Six stages from GelSight contact to walking on the mesh](docs/pipeline.svg)](docs/pipeline.svg)
+[![GelSight contact, directional response, wrinkle traces, panorama detail, textured mesh and ground-level view](docs/figures/pipeline.png)](docs/figures/pipeline.png)
 
 [Technical guide and state diagram](docs/technical-guide.md) · [Capture reference](docs/windows-reference.md) · [Stitching and outputs](docs/collection-reconstruction.md) · [Overlap inspector](docs/wrinkle-overlap.md)
+
+## Wrinkle detection
+
+[![Four GelSight contacts compared across RGB, surface normals, relative depth, directional filters and candidate wrinkle traces](docs/figures/wrinkle-grid.png)](docs/figures/wrinkle-grid.png)
+
+Each row follows one contact. Compare the diagonal creases in cell (6, 11) with the crossing lines in (5, 10). Orange marks show candidate valleys. [Compare the individual edge detectors](docs/technical-guide.md#4-find-wrinkle-candidates).
+
+## Panoramic stitching
+
+[![Nine adjacent cells, the corresponding assembled RGB region and a view of the stitched surface](docs/figures/stitch-detail.png)](docs/figures/stitch-detail.png)
+
+This scan combines **96 occupied cells**. The automatic matcher retained the recorded grid locations for all 166 neighbor comparisons. [Inspect a proposed overlap](docs/technical-guide.md#5-match-neighbors-and-inspect-the-seams) or [compare the four panoramas](docs/collection-reconstruction.md#registration-and-reconstruction).
+
+[![Oblique and ground-level views of the reconstructed GelSight mesh](docs/figures/mesh-views.png)](docs/figures/mesh-views.png)
+
+Both views use the same stitched mesh with **16× vertical exaggeration**. The ground-level view adds warm lighting. The visible peaks include contact and tile-boundary effects.
 
 ## Try the pipeline without a sensor
 
@@ -51,6 +67,6 @@ The grid remote and the force-feedback workstation have different capture format
 
 ## Project scope and license
 
-This repository contains the Windows acquisition and reconstruction source, an upload-based Three.js viewer, tests, and selected Unity and Unreal research source. The engine examples require additional assets and setup. Personal scans, calibration profiles, recording sessions, executable builds and optional TouchNet weights are excluded. The [original workstation repository](https://github.com/JeffreyYijiWang/real_time_bantum_gel_sight) remains available separately.
+This repository contains the Windows acquisition and reconstruction source, an upload-based Three.js viewer, tests, and selected Unity and Unreal research source. The engine examples require additional assets and setup. The figures use selected outputs from a real GelSight session. The raw scan archive, calibration profiles, recordings, executable builds and optional TouchNet weights are excluded. The [original workstation repository](https://github.com/JeffreyYijiWang/real_time_bantum_gel_sight) remains available separately.
 
 Distributed under [GPL-3.0-or-later](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for the GelSight viewer and models, Sensel decoder, Qt and Three.js.

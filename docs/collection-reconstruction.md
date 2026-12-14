@@ -29,6 +29,14 @@ Use a new destination for each run. A named collection supplies the same input s
 
 ## Registration and reconstruction
 
+[![Four spatially aligned panoramas of 96 captured cells showing GelSight RGB, surface normals, relative depth and candidate valley overlays](figures/panoramas.png)](figures/panoramas.png)
+
+These four views share the same coordinates. The full reconstruction selected 96 cells from 113 captures. Unoccupied regions appear black in RGB and depth, and flat purple in the normal map. Orange marks in the lower right are valley candidates. This scan uses the recorded positions because none of the 166 checked neighbor pairs passed the automatic translation criteria.
+
+[![Three by three RGB tile selection followed by the assembled patch and the larger textured mesh](figures/stitch-detail.png)](figures/stitch-detail.png)
+
+Compare the center tile, (5, 10), with the same red-tinted contact in the assembled region. The oblique render shows the larger mesh with 16× vertical exaggeration. [Inspect the proposed alignment for this cell](technical-guide.md#5-match-neighbors-and-inspect-the-seams).
+
 In **Live sensors**, choose **Calibrate untouched gel** with the face clear. Each completed calibration writes the eight-frame full-resolution average to `calibrations/gelsight/<timestamp-id>/untouched.png`, even if you never capture a cell. **Open last saved blank** opens the PNG. The adjacent `reference.json` records its camera, dimensions, time, frame count, noise level and processing settings. Every subsequent cell carries the same reference ID and blank until you recalibrate. Simulator references use the `simulator` subfolder. The separate scanning workstation archives its 320 × 240 processed reference under `workstation`.
 
 Wrinkle processing uses the blank paired with each capture to identify optical changes. Optional TouchNet processing uses that same blank together with its pretrained GelSight Mini model. The Morph calibration JSON corrects pressure-array readings. Absolute wrinkle depth requires a separate height calibration on a surface with known dimensions.
@@ -49,6 +57,10 @@ Registration tests RGB texture, signed directional shading of the normal vectors
 
 
 ## Wrinkle analysis and moisturizer comparisons
+
+[![Four captured cells shown across five processing views, ending with orange valley traces](figures/wrinkle-grid.png)](figures/wrinkle-grid.png)
+
+These rows compare different contacts from one session. The Gabor and saved-depth columns show separate analysis methods. The original session has no treatment labels or paired blank. [View the multichannel edge masks](technical-guide.md#4-find-wrinkle-candidates).
 
 **Collection → Align cell photos** opens the native offline editor with every captured cell in the collection’s latest reconstruction. You can also double-click `Wrinkle Alignment.cmd` or run `python -m tactile_atlas.alignment_editor PATH_TO_RECONSTRUCTION`. The layers start at their registered grid positions. **Stack all here** centers every captured layer on the selected one. **Equal blend** adjusts opacity by visible stacking order so every coincident photo contributes approximately equally. Select a layer to drag it, Shift-drag to rotate it around its center, or enter shifts in millimetres and rotation in degrees. The uppermost row is drawn on top. Layer checkboxes control visibility.
 
