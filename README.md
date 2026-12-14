@@ -8,6 +8,10 @@ A hand is usually the tool we use to explore a surface. Here it becomes the surf
 
 [Technical guide and state diagram](docs/technical-guide.md) · [Capture reference](docs/windows-reference.md) · [Stitching and outputs](docs/collection-reconstruction.md) · [Overlap inspector](docs/wrinkle-overlap.md)
 
+[**Windows guide with 28 screenshots**](docs/window-guide.md) · [Force workstation](docs/window-guide.md#workstation) · [Grid controls](docs/window-guide.md#grid) · [Mesh export](docs/window-guide.md#mesh-export)
+
+[![ArtFrame capture, wrinkle alignment and Touch Library workflows](docs/windows/workflows.png)](docs/window-guide.md)
+
 ## Wrinkle detection
 
 [![Four GelSight contacts compared across RGB, surface normals, relative depth, directional filters and candidate wrinkle traces](docs/figures/wrinkle-grid.png)](docs/figures/wrinkle-grid.png)
